@@ -3,16 +3,22 @@ import { body } from 'express-validator';
 import { authController } from '../controllers/auth.controller';
 import { invitationController } from '../controllers/invitation.controller';
 import { authMiddleware } from '../middleware/auth';
-import { authLimiter, generalLimiter } from '../middleware/rateLimiter';
+import {
+  authIpLimiter,
+  authLimiter,
+  generalLimiter,
+  loginLimiter,
+  refreshLimiter,
+} from '../middleware/rateLimiter';
 
 const router = Router();
 
 /** Preview invite for register form (public, rate-limited) */
-router.get('/invitation', authLimiter, invitationController.preview);
+router.get('/invitation', generalLimiter, invitationController.preview);
 
 /**
  * Whether public (open) signup is enabled — UI CTAs; server env is source of truth.
- * Must NOT use authLimiter (10/15m): Login/Navbar/Landing each call this on every visit;
+ * Must NOT use authLimiter: Login/Navbar/Landing each call this on every visit;
  * a 429 makes the UI stick on invite-only even when ALLOW_PUBLIC_SIGNUP=true.
  */
 router.get('/registration-options', generalLimiter, authController.registrationOptions);
@@ -33,7 +39,8 @@ router.post(
 
 router.post(
   '/login',
-  authLimiter,
+  loginLimiter,
+  authIpLimiter,
   [
     body('email').isEmail().normalizeEmail().withMessage('Valid email is required'),
     body('password').notEmpty().withMessage('Password is required'),
@@ -43,7 +50,11 @@ router.post(
 
 router.post('/logout', authMiddleware, authController.logout);
 
-router.post('/refresh', authLimiter, authController.refresh);
+/**
+ * Background call from the client interceptor whenever an access token ages
+ * out — must not share the sign-in budget.
+ */
+router.post('/refresh', refreshLimiter, authController.refresh);
 
 router.post(
   '/verify-email',
