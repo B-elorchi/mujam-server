@@ -13,13 +13,13 @@ describe('Auth validation (no DB)', () => {
     expect(res.body.success).toBe(false);
   });
 
-  it('POST /api/auth/login rejects short password field when other rules pass', async () => {
+  it('POST /api/auth/register is closed', async () => {
     const res = await request(app).post('/api/auth/register').send({
       name: 'Test',
       email: 'valid@example.com',
-      password: 'short',
+      password: 'password123',
     });
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(403);
     expect(res.body.success).toBe(false);
   });
 

@@ -23,19 +23,11 @@ router.get('/invitation', generalLimiter, invitationController.preview);
  */
 router.get('/registration-options', generalLimiter, authController.registrationOptions);
 
-router.post(
-  '/register',
-  authLimiter,
-  [
-    body('name').trim().notEmpty().withMessage('Name is required'),
-    body('email').isEmail().normalizeEmail().withMessage('Valid email is required'),
-    body('password').isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
-    // Optional: required only when ALLOW_PUBLIC_SIGNUP is not enabled (enforced in controller)
-    body('invitationToken').optional({ values: 'falsy' }).isString(),
-    body('signupSpace').optional({ values: 'falsy' }).isIn(['kids', 'moajam']),
-  ],
-  authController.register
-);
+/**
+ * New account registration is permanently closed (public signup and invite
+ * redemption alike). Existing accounts keep login and password recovery.
+ */
+router.post('/register', authLimiter, authController.registrationClosed);
 
 router.post(
   '/login',

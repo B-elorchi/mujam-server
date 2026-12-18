@@ -22,7 +22,11 @@ export const authController = {
   /** Public: whether open registration is enabled (for UI CTAs). */
   registrationOptions: async (_req: Request, res: Response): Promise<Response> => {
     res.setHeader('Cache-Control', 'no-store');
-    return successResponse(res, { publicSignup: isPublicSignupAllowed() });
+    return successResponse(res, { publicSignup: false });
+  },
+
+  registrationClosed: async (_req: Request, res: Response): Promise<Response> => {
+    return errorResponse(res, 'Registration is closed. Existing accounts can still log in.', 403);
   },
 
   register: async (req: Request, res: Response): Promise<Response> => {
